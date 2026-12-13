@@ -98,6 +98,30 @@ python -c "import weasyprint; print(weasyprint.__version__)"
 
 For other platforms, see the [WeasyPrint installation guide](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation).
 
+### Standalone Binary (macOS, Apple Silicon)
+
+You can build a self-contained `book-loader` that needs no Python, virtual
+environment or Homebrew libraries. PDF conversion is included. The only tool
+required is [Pixi](https://pixi.sh), which keeps Python, PyInstaller and the
+native Pango/cairo libraries in the project's `.pixi/` folder.
+
+```bash
+pixi run build          # build dist/book-loader/ (a folder, about 100 MB)
+pixi run smoke-test     # build, then test the binary in a clean environment
+pixi run install-local  # build, test, then install to ~/.local/opt/book-loader
+                        # and link ~/.local/bin/book-loader
+```
+
+The smoke test runs with an empty environment and a throwaway home and
+authorization folder, so it never touches your real authorization or Kobo
+library. It also fails if the binary loads any library from outside its own
+bundle or macOS itself.
+
+**Upgrading dependencies:** `pixi.toml` sets `exclude-newer`, which makes Pixi
+ignore packages published after that date. To upgrade, move the date forward,
+keeping it about two weeks behind today, then run `pixi update`. Review the
+`pixi.lock` diff, and run `pixi run smoke-test`.
+
 ## Usage
 
 ### Quick Start

@@ -20,6 +20,23 @@ book-loader <command>
 uv pip install -e .
 ```
 
+### Standalone binary (Pixi)
+
+uv remains the development workflow. Pixi (`pixi.toml`) is used **only** to
+build the PyInstaller binary, because WeasyPrint's native libraries (Pango,
+cairo, GLib) come from conda-forge, which uv cannot install.
+
+- `pixi run build` → `dist/book-loader/`; `pixi run smoke-test`; `pixi run install-local`
+- Build files are in `packaging/`: the spec, the runtime hook that pins
+  WeasyPrint's cffi `dlopen` calls to bundled libraries, a hook that overrides
+  the contrib WeasyPrint hook, and the smoke test.
+- When adding a dependency that loads native libraries, check that the smoke
+  test's "no libraries loaded from outside the bundle" step still passes.
+- `pixi.lock` is resolved separately from `uv.lock`, so versions can differ
+  (e.g. pycryptodome). The binary's self-test (`BOOK_LOADER_SELFTEST=1`)
+  exercises the crypto APIs the DRM code uses.
+- Plan and rationale: `docs/plans/standalone-binary.md`
+
 ## Development Commands
 
 ```bash

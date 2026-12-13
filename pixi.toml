@@ -1,0 +1,39 @@
+# Build environment for the standalone `book-loader` binary.
+#
+# Development still uses uv (see CLAUDE.md); this file is only for producing
+# the PyInstaller build. Dependencies are declared in pyproject.toml; packages
+# that link native libraries come from conda-forge so they all share one set of
+# Pango / cairo / GLib / HarfBuzz libraries, which PyInstaller then bundles.
+#
+#   pixi run build          # -> dist/book-loader/
+#   pixi run smoke-test     # run the built binary in a clean environment
+#   pixi run install-local  # copy to ~/.local/opt and link ~/.local/bin
+
+[workspace]
+name = "book-loader-build"
+channels = ["conda-forge"]
+platforms = ["osx-arm64"]
+# Supply-chain cooldown: ignore anything published after this date. Move it
+# forward deliberately when upgrading, keeping it ~14 days behind "today".
+exclude-newer = "2026-11-28"
+
+[dependencies]
+python = "3.13.*"
+pyinstaller = ">=6.22"
+# Native stack for WeasyPrint (EPUB -> PDF).
+weasyprint = ">=68"
+pango = "*"
+harfbuzz = "*"
+fontconfig = "*"
+# Packages with compiled extensions, kept on conda-forge for shared libraries.
+pillow = "*"
+lxml = "*"
+cffi = "*"
+
+[pypi-dependencies]
+book-loader = { path = ".", editable = false }
+
+[tasks]
+build = { cmd = "pyinstaller --noconfirm --clean --distpath dist --workpath build/pyinstaller packaging/book-loader.spec" }
+smoke-test = { cmd = "bash packaging/smoke-test.sh dist/book-loader/book-loader", depends-on = ["build"] }
+install-local = { cmd = "bash packaging/install-local.sh dist/book-loader", depends-on = ["smoke-test"] }
